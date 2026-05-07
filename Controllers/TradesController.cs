@@ -21,7 +21,7 @@ namespace TradingSystem.API.Controllers
         public async Task<IActionResult> GetFilteredTrades([FromQuery] TradeFilter tradeFilter)
         {
             List<Trade> trades = await _tradeService.GetTradesAsync(tradeFilter);
-            return Ok(trades);
+            return Ok(ApiResult<List<Trade>>.Ok(trades, "sucess message example"));
         }
 
         [HttpPost("{tradeNo}/confirm")]
@@ -29,16 +29,16 @@ namespace TradingSystem.API.Controllers
         {
             var success = await _tradeService.ConfirmTradeAsync(tradeNo);
             if (!success)
-                return BadRequest("Trade cannot be confirmed.");
+                return BadRequest(ApiResult<object>.Fail("Trade cannot be confirmed."));
 
-            return Ok("Trade Confirmed");
+            return Ok(ApiResult<object>.Ok("Trade Confirmed"));
         }
 
         [HttpGet("position-calculations")]
         public async Task<IActionResult> GetTradesForPositionCalculations([FromQuery] string? portfolio, [FromQuery] string? isin)
         {
             var tradesForCalculations = await _tradeService.GetTradesForCalculation(portfolio, isin);
-            return Ok(tradesForCalculations);
+            return Ok(ApiResult<List<TradeForCalculations>>.Ok(tradesForCalculations));
 
         }
     }

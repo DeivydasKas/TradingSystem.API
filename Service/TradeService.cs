@@ -25,31 +25,39 @@ namespace TradingSystem.API.Service
 
         public async Task<List<Trade>> GetTradesAsync(TradeFilter filter)
         {
+            List<Trade> trades = new List<Trade>();
             filter ??= new TradeFilter();
             using var conn = new SqlConnection(_connectionString);
             using var cmd = new SqlCommand("GetTrades", conn);
-            List<Trade> trades = new List<Trade>();
-
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.Add("@DateFrom", SqlDbType.DateTime).Value = filter.DateFrom ?? (object)DBNull.Value;
-            cmd.Parameters.Add("@DateTo", SqlDbType.DateTime).Value = filter.DateTo ?? (object)DBNull.Value;
-            cmd.Parameters.Add("@Security", SqlDbType.NVarChar, 255).Value = filter.Security ?? (object)DBNull.Value;
-            cmd.Parameters.Add("@Portfolio", SqlDbType.NVarChar, 100).Value = filter.Portfolio ?? (object)DBNull.Value;
-            cmd.Parameters.Add("@TradeState", SqlDbType.NVarChar, 30).Value = filter.TradeState ?? (object)DBNull.Value;
-            cmd.Parameters.Add("@TradeTypeDescription", SqlDbType.NVarChar).Value = filter.TradeTypeDescription ?? (object)DBNull.Value;
-            cmd.Parameters.Add("@TradeNo", SqlDbType.NVarChar, 50).Value = filter.TradeNo ?? (object)DBNull.Value;
-            cmd.Parameters.Add("@OrderNo", SqlDbType.NVarChar, 50).Value = filter.OrderNo ?? (object)DBNull.Value;
-            cmd.Parameters.Add("@LoadCommissions", SqlDbType.Bit).Value = filter.LoadCommissions;
-
-            await conn.OpenAsync();
-
-            using var reader = await cmd.ExecuteReaderAsync();
-
-            while (await reader.ReadAsync())
+            try
             {
-                Trade trade = MapTrades(reader);
-                trades.Add(trade);
+               
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add("@DateFrom", SqlDbType.DateTime).Value = filter.DateFrom ?? (object)DBNull.Value;
+                cmd.Parameters.Add("@DateTo", SqlDbType.DateTime).Value = filter.DateTo ?? (object)DBNull.Value;
+                cmd.Parameters.Add("@Security", SqlDbType.NVarChar, 255).Value = filter.Security ?? (object)DBNull.Value;
+                cmd.Parameters.Add("@Portfolio", SqlDbType.NVarChar, 100).Value = filter.Portfolio ?? (object)DBNull.Value;
+                cmd.Parameters.Add("@TradeState", SqlDbType.NVarChar, 30).Value = filter.TradeState ?? (object)DBNull.Value;
+                cmd.Parameters.Add("@TradeTypeDescription", SqlDbType.NVarChar).Value = filter.TradeTypeDescription ?? (object)DBNull.Value;
+                cmd.Parameters.Add("@TradeNo", SqlDbType.NVarChar, 50).Value = filter.TradeNo ?? (object)DBNull.Value;
+                cmd.Parameters.Add("@OrderNo", SqlDbType.NVarChar, 50).Value = filter.OrderNo ?? (object)DBNull.Value;
+                cmd.Parameters.Add("@LoadCommissions", SqlDbType.Bit).Value = filter.LoadCommissions;
+
+                await conn.OpenAsync();
+
+                using var reader = await cmd.ExecuteReaderAsync();
+
+                while (await reader.ReadAsync())
+                {
+                    Trade trade = MapTrades(reader);
+                    trades.Add(trade);
+                }
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine(  );
+            }
+            
 
             return trades;
         }
